@@ -1,0 +1,1701 @@
+Program test
+!
+  Use kind_parameters_mod
+  Use statistical_math_data_mod
+!
+  Implicit None
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Parameters defining the arrays
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Integer, Parameter               :: max_number_energies=20, number_particles=6, number_organs=4, number_genders=2
+!
+  Integer, Parameter, Dimension(*) :: array_shape_4  = [max_number_energies,number_particles,number_organs,number_genders]
+  Integer, Parameter, Dimension(*) :: array_shape_3  = [max_number_energies,number_particles,number_organs]
+  Integer, Parameter, Dimension(*) :: array_shape_2  = [max_number_energies,number_particles]
+  Integer, Parameter, Dimension(*) :: array_shape_1  = [max_number_energies]
+  Integer, Parameter, Dimension(*) :: array_shape_1a = [                    number_particles]
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Expected +|/|*\- values to check against
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter :: add_expected_mean    = +   5.00000000000000_rkind, add_expected_std   =  3.6055512754639891_rkind
+  Real(rkind), Parameter :: div_expected_mean    = +   0.66666666666667_rkind, div_expected_std   =  0.9428090415820634_rkind
+  Real(rkind), Parameter :: mul_expected_mean    = +   6.00000000000000_rkind, mul_expected_std   =  8.4852813742385713_rkind
+  Real(rkind), Parameter :: sub_expected_mean    = -   1.00000000000000_rkind, sub_expected_std   =  3.6055512754639891_rkind
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce_sum_4n (n=3|2|1|0)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter :: sum43a_expected_mean = +  40.00000000000000_rkind, sum43a_expected_std =  8.944271909999160_rkind
+  Real(rkind), Parameter :: sum43b_expected_mean = +   4.00000000000000_rkind, sum43b_expected_std =  2.828427124746190_rkind
+  Real(rkind), Parameter :: sum43c_expected_mean = +  12.00000000000000_rkind, sum43c_expected_std =  4.898979485566360_rkind
+!
+  Real(rkind), Parameter :: sum42a_expected_mean = + 240.00000000000000_rkind, sum42a_expected_std = 21.908902300206600_rkind
+  Real(rkind), Parameter :: sum42b_expected_mean = +  16.00000000000000_rkind, sum42b_expected_std =  5.656854249492380_rkind
+  Real(rkind), Parameter :: sum42c_expected_mean = +  24.00000000000000_rkind, sum42c_expected_std =  6.928203230275510_rkind
+!
+  Real(rkind), Parameter :: sum41a_expected_mean = + 960.00000000000000_rkind, sum41a_expected_std = 43.817804600041330_rkind
+  Real(rkind), Parameter :: sum41b_expected_mean = +  96.00000000000000_rkind, sum41b_expected_std = 13.856406460551000_rkind
+  Real(rkind), Parameter :: sum41c_expected_mean = + 320.00000000000000_rkind, sum41c_expected_std = 25.298221281347000_rkind
+!
+  Real(rkind), Parameter :: sum40a_expected_mean = +1920.00000000000000_rkind, sum40a_expected_std = 61.967733539318700_rkind
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce_sum_3n (n=2|1|0)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter :: sum32a_expected_mean = +  40.00000000000000_rkind, sum32a_expected_std =  8.944271909999160_rkind
+  Real(rkind), Parameter :: sum32b_expected_mean = +   8.00000000000000_rkind, sum32b_expected_std =  4.000000000000000_rkind
+  Real(rkind), Parameter :: sum32c_expected_mean = +  12.00000000000000_rkind, sum32c_expected_std =  4.898979485566360_rkind
+!
+  Real(rkind), Parameter :: sum31a_expected_mean = + 240.00000000000000_rkind, sum31a_expected_std = 21.908902300206600_rkind
+  Real(rkind), Parameter :: sum31b_expected_mean = +  48.00000000000000_rkind, sum31b_expected_std =  9.797958971132710_rkind
+  Real(rkind), Parameter :: sum31c_expected_mean = + 160.00000000000000_rkind, sum31c_expected_std = 17.888543819998300_rkind
+!
+  Real(rkind), Parameter :: sum30a_expected_mean = + 960.00000000000000_rkind, sum30a_expected_std = 43.817804600041330_rkind
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce_sum_2n (n=1|0)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter :: sum21a_expected_mean = +  40.00000000000000_rkind, sum21a_expected_std =  8.944271909999160_rkind
+  Real(rkind), Parameter :: sum21b_expected_mean = +  12.00000000000000_rkind, sum21b_expected_std =  4.898979485566360_rkind
+!
+  Real(rkind), Parameter :: sum20a_expected_mean = + 240.00000000000000_rkind, sum20a_expected_std = 21.908902300206600_rkind
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce_sum_1n (n=0)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter :: sum10a_expected_mean = +  40.00000000000000_rkind, sum10a_expected_std  = 8.944271909999160_rkind
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Fill arrays and values
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(rkind), Parameter                       :: zero0 = 0.0_rkind, one0 = 1.0_rkind, two0 = 2.0_rkind, three0 = 3.0_rkind
+  Real(rkind), Allocatable, Dimension(:,:,:,:) :: zero4, one4, two4, three4,          read4
+  Real(rkind), Allocatable, Dimension(:,:,:)   :: zero3, one3, two3, three3,          read3
+  Real(rkind), Allocatable, Dimension(:,:)     :: zero2, one2, two2, three2,          read2
+  Real(rkind), Allocatable, Dimension(:)       :: zero1, one1, two1, three1, three1a, read1
+  Real(rkind)                                  ::                                     read0
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Statistical Math Data structures
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Type ( Statistical_Math_Data_4 ) :: a4(2), b4(2), c4(2)
+  Type ( Statistical_Math_Data_3 ) :: a3(2), b3(2), c3(2), d43, e43, f43
+  Type ( Statistical_Math_Data_2 ) :: a2(2), b2(2), c2(2), d42, e42, f42, d32, e32, f32
+  Type ( Statistical_Math_Data_1 ) :: a1(2), b1(2), c1(2), d41, e41, f41, d31, e31, f31, d21, e21
+  Type ( Statistical_Math_Data_0 ) :: a0(2), b0(2), c0(2), d40,           d30,           d20,      d10
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Do loop variable
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Integer :: i
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Fake Sum_Reduce test with calcualted results
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Real(KIND=rkind), Dimension(3)   :: a, b
+  Real(KIND=rkind), Dimension(5)   :: c, d
+  Real(KIND=rkind), Dimension(5,3) :: dd_mean = reshape ( [ 1., 2., 3., 4., 5., 6., 5., 4., 3., 2., 10., 15., 20., 25., 30. ], [5,3] )
+  Real(KIND=rkind), Dimension(5,3) :: dd_std
+!
+  Type ( Statistical_Math_Data_2 ) :: dd
+  Type ( Statistical_Math_Data_1 ) :: rd
+  Type ( Statistical_Math_Data_0 ) :: sd
+!
+  dd_std = dd_mean / 10.0_rkind
+!
+  call dd%set_mean ( array=dd_mean, mean_shape=[5,3] )
+  call dd%set_std  ( array=dd_std )
+!
+  rd = dd%Sum_Reduce_21 ( .true., .false. )
+!
+  Do i = 1, 3
+     Call rd%get_mean ( i, a(i) )
+     Call rd%get_std  ( i, b(i) )
+  End Do
+!
+  If ( absolute ( a(1),  15.0_rkind            ) ) Error Stop "TF Dummy test mean(1) failed"
+  If ( absolute ( a(2),  20.0_rkind            ) ) Error Stop "TF Dummy test mean(2) failed"
+  If ( absolute ( a(3), 100.0_rkind            ) ) Error Stop "TF Dummy test mean(3) failed"
+!
+  If ( absolute ( b(1), 0.74161984870957_rkind ) ) Error Stop "TF Dummy test std(1) failed"
+  If ( absolute ( b(2), 0.94868329805051_rkind ) ) Error Stop "TF Dummy test std(2) failed"
+  If ( absolute ( b(3), 4.74341649025257_rkind ) ) Error Stop "TF Dummy test std(3) failed"
+!
+  sd = rd%Sum_Reduce_10 ( .true. )
+!
+  Call sd%get_mean ( a(1) )
+  Call sd%get_std  ( b(1) )
+!
+  If ( absolute ( a(1), 135.0_rkind            ) ) Error Stop "Dummy test mean(0) failed"
+  If ( absolute ( b(1), 4.89387372129686_rkind ) ) Error Stop "Dummy test mean(0) failed"
+!
+  rd = dd%Sum_Reduce_21 ( .false., .true. )
+!
+  Do i = 1, 5
+     Call rd%get_mean ( i, c(i) )
+     Call rd%get_std  ( i, d(i) )
+  End Do
+!
+  If ( absolute ( c(1), 17.0_rkind             ) ) Error Stop "FT Dummy test mean(1) failed"
+  If ( absolute ( c(2), 22.0_rkind             ) ) Error Stop "FT Dummy test mean(2) failed"
+  If ( absolute ( c(3), 27.0_rkind             ) ) Error Stop "FT Dummy test mean(3) failed"
+  If ( absolute ( c(4), 32.0_rkind             ) ) Error Stop "FT Dummy test mean(4) failed"
+  If ( absolute ( c(5), 37.0_rkind             ) ) Error Stop "FT Dummy test mean(5) failed"
+!
+  If ( absolute ( d(1), 1.17046999107196_rkind ) ) Error Stop "FT Dummy test std(1) failed"
+  If ( absolute ( d(2), 1.59373774505092_rkind ) ) Error Stop "FT Dummy test std(2) failed"
+  If ( absolute ( d(3), 2.06155281280883_rkind ) ) Error Stop "FT Dummy test std(3) failed"
+  If ( absolute ( d(4), 2.54950975679639_rkind ) ) Error Stop "FT Dummy test std(4) failed"
+  If ( absolute ( d(5), 3.04795013082563_rkind ) ) Error Stop "FT Dummy test std(5) failed"
+!
+  sd = rd%Sum_Reduce_10 ( .true. )
+!
+  Call sd%get_mean ( c(1) )
+  Call sd%get_std  ( d(1) )
+!
+  If ( absolute ( c(1), 135.0_rkind            ) ) Error Stop "Dummy test mean(0) failed"
+  If ( absolute ( d(1), 4.89387372129686_rkind ) ) Error Stop "Dummy test mean(0) failed"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Fill all arrays as needed
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Allocate ( zero4 (array_shape_4(1),array_shape_4(2),array_shape_4(3),array_shape_4(4)) )
+  Allocate ( one4  (array_shape_4(1),array_shape_4(2),array_shape_4(3),array_shape_4(4)) )
+  Allocate ( two4  (array_shape_4(1),array_shape_4(2),array_shape_4(3),array_shape_4(4)) )
+  Allocate ( three4(array_shape_4(1),array_shape_4(2),array_shape_4(3),array_shape_4(4)) )
+  zero4  = zero0
+  one4   = one0
+  two4   = two0
+  three4 = three0
+!
+  Allocate ( zero3 (array_shape_4(1),array_shape_4(2),array_shape_4(3)) )
+  Allocate ( one3  (array_shape_4(1),array_shape_4(2),array_shape_4(3)) )
+  Allocate ( two3  (array_shape_4(1),array_shape_4(2),array_shape_4(3)) )
+  Allocate ( three3(array_shape_4(1),array_shape_4(2),array_shape_4(3)) )
+  zero3  = zero0
+  one3   = one0
+  two3   = two0
+  three3 = three0
+!
+  Allocate ( zero2 (array_shape_4(1),array_shape_4(2)) )
+  Allocate ( one2  (array_shape_4(1),array_shape_4(2)) )
+  Allocate ( two2  (array_shape_4(1),array_shape_4(2)) )
+  Allocate ( three2(array_shape_4(1),array_shape_4(2)) )
+  zero2  = zero0
+  one2   = one0
+  two2   = two0
+  three2 = three0
+!
+  Allocate ( zero1 (array_shape_4(1)) )
+  Allocate ( one1  (array_shape_4(1)) )
+  Allocate ( two1  (array_shape_4(1)) )
+  Allocate ( three1(array_shape_4(1)) )
+  zero1  = zero0
+  one1   = one0
+  two1   = two0
+  three1 = three0
+!
+  Allocate ( three1a(array_shape_4(2)) )
+  three1a = three0
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Set all the mean/std values using all ways to set mean/std values
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! 4D
+!
+  Call a4(1)%set_mean ( constant=two0, mean_shape=array_shape_4 )
+  Call a4(1)%set_std  ( constant=two0 )
+  Call a4(2)%set_mean ( array=two4, mean_shape=array_shape_4 )
+  Call a4(2)%set_std  ( array=two4 )
+!
+  Call b4(1)%set_mean ( constant=three0, mean_mold=a4(1) )
+  Call b4(1)%set_std  ( constant=three0 )
+  Call b4(2)%set_mean ( array=three4, mean_mold=a4(2) )
+  Call b4(2)%set_std  ( array=three4 )
+!
+! 3D
+!
+  Call a3(1)%set_mean ( constant=two0, mean_shape=array_shape_3 )
+  Call a3(1)%set_std  ( constant=two0 )
+  Call a3(2)%set_mean ( array=two3, mean_shape=array_shape_3 )
+  Call a3(2)%set_std  ( array=two3 )
+!
+  Call b3(1)%set_mean ( constant=three0, mean_mold=a3(1) )
+  Call b3(1)%set_std  ( constant=three0 )
+  Call b3(2)%set_mean ( array=three3, mean_mold=a3(2) )
+  Call b3(2)%set_std  ( array=three3 )
+!
+! 2D
+!
+  Call a2(1)%set_mean ( constant=two0, mean_shape=array_shape_2 )
+  Call a2(1)%set_std  ( constant=two0 )
+  Call a2(2)%set_mean ( array=two2, mean_shape=array_shape_2 )
+  Call a2(2)%set_std  ( array=two2 )
+!
+  Call b2(1)%set_mean ( constant=zero0, mean_shape=array_shape_2 )
+  Call b2(1)%set_std  ( constant=zero0 )
+  Do i = 1, number_particles
+     Call b2(1)%set_mean ( .true., .false., i, three1 )
+     Call b2(1)%set_std  ( .true., .false., i, three1, one1 )
+  End Do
+  Do i = 1, max_number_energies
+     Call b2(1)%set_mean ( .false., .true., i, three1a )
+     Call b2(1)%set_std  ( .false., .true., i, three1a )
+  End Do
+!
+  Call b2(1)%get_mean(.true.,.false.,1,read1)
+  If ( Any ( absolute ( three1,  read1 ) ) ) Error Stop "incorrect get_column_mean (TF)"
+  Call b2(1)%get_std (.true.,.false.,1,read1)
+  If ( Any ( absolute ( three1,  read1 ) ) ) Error Stop "incorrect get_column_std (TF)"
+  Call b2(1)%get_mean(.false.,.true.,1,read1)
+  If ( Any ( absolute ( three1a, read1 ) ) ) Error Stop "incorrect get_column_mean (FT)"
+  Call b2(1)%get_std (.false.,.true.,1,read1)
+  If ( Any ( absolute ( three1a, read1 ) ) ) Error Stop "incorrect get_column_std (FT)"
+!
+  Call b2(1)%set_mean ( constant=three0, mean_shape=array_shape_2 )
+  Call b2(1)%set_std  ( constant=three0 )
+  Call b2(2)%set_mean ( array=three2, mean_shape=array_shape_2 )
+  Call b2(2)%set_std  ( array=three2 )
+!
+! 1D
+!
+  Call a1(1)%set_mean ( constant=two0, mean_shape=array_shape_1 )
+  Call a1(1)%set_std  ( constant=two0 )
+  Call a1(2)%set_mean ( array=two1, mean_shape=array_shape_1 )
+  Call a1(2)%set_std  ( array=two1 )
+!
+  Call b1(1)%set_mean ( constant=three0, mean_shape=array_shape_1 )
+  Call b1(1)%set_std  ( constant=three0 )
+  Call b1(2)%set_mean ( constant=three0, mean_shape=array_shape_1 )
+  Call b1(2)%set_std  ( constant=three0 )
+!
+! 0D
+!
+  Call a0(1)%set_mean ( constant=two0 )
+  Call a0(1)%set_std  ( constant=two0 )
+  Call a0(2)%set_mean ( constant=two0 )
+  Call a0(2)%set_std  ( constant=two0 )
+!
+  Call b0(1)%set_mean ( constant=three0 )
+  Call b0(1)%set_std  ( constant=three0 )
+  Call b0(2)%set_mean ( constant=three0 )
+  Call b0(2)%set_std  ( constant=three0 )
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 444
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 + b4
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from add 444"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from add 444"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from add 444"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect array std from add 444"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 444 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 444 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 444 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 444 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 444
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 / b4
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from divide 444"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from divide 444"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from divide 444"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect array std from divide 444"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 444 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 444 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 444 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 444 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 444
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 * b4
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from multiply 444"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from multiply 444"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from multiply 444"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect array std from multiply 444"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 444 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 444 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 444 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 444 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 444
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 - b4
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from subtract 444"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from subtract 444"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from subtract 444"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect array std from subtract 444"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 444 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 444 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 444 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 444 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 333
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 + b3
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( add_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from add 333"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( add_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from add 333"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( add_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from add 333"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( add_expected_std,  read3 ) ) ) Error Stop "incorrect array std from add 333"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 333 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 333 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 333 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 333 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 333
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 / b3
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( div_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from divide 333"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( div_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from divide 333"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( div_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from divide 333"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( div_expected_std,  read3 ) ) ) Error Stop "incorrect array std from divide 333"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 333 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 333 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 333 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 333 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 333
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 * b3
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( mul_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from multiply 333"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( mul_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from multiply 333"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( mul_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from multiply 333"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( mul_expected_std,  read3 ) ) ) Error Stop "incorrect array std from multiply 333"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 333 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 333 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 333 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 333 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 333
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 - b3
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( sub_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from subtract 333"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( sub_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from subtract 333"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( sub_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from subtract 333"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( sub_expected_std,  read3 ) ) ) Error Stop "incorrect array std from subtract 333"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 333 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 333 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 333 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 333 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 222
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 + b2
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from add 222"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from add 222"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from add 222"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect array std from add 222"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 222 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 222 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 222 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 222 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 222
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 / b2
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from divide 222"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from divide 222"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from divide 222"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect array std from divide 222"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 222 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 222 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 222 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 222 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 222
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 * b2
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from multiply 222"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from multiply 222"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from multiply 222"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect array std from multiply 222"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 222 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 222 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 222 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 222 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 222
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 - b2
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from subtract 222"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from subtract 222"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from subtract 222"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect array std from subtract 222"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 222 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 222 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 222 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 222 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 111
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 + b1
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( add_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from add 111"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( add_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from add 111"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( add_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from add 111"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( add_expected_std,  read1 ) ) ) Error Stop "incorrect array std from add 111"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 111 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 111 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 111 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 111 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 111
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 / b1
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( div_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from divide 111"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( div_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from divide 111"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( div_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from divide 111"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( div_expected_std,  read1 ) ) ) Error Stop "incorrect array std from divide 111"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 111 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 111 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 111 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 111 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 111
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 * b1
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( mul_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from multiply 111"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( mul_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from multiply 111"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( mul_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from multiply 111"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( mul_expected_std,  read1 ) ) ) Error Stop "incorrect array std from multiply 111"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 111 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 111 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 111 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 111 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 111
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 - b1
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( sub_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from subtract 111"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( sub_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from subtract 111"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( sub_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from subtract 111"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( sub_expected_std,  read1 ) ) ) Error Stop "incorrect array std from subtract 111"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 111 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 111 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 111 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 111 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 000
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c0 = a0 + b0
+!
+  Call c0(1)%get_mean(read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 000"
+  Call c0(1)%get_std(read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 000"
+  Call c0(2)%get_mean(read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 000"
+  Call c0(2)%get_std(read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 000"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 000
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c0 = a0 / b0
+!
+  Call c0(1)%get_mean(read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 000"
+  Call c0(1)%get_std(read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 000"
+  Call c0(2)%get_mean(read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 000"
+  Call c0(2)%get_std(read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 000"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 000
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c0 = a0 * b0
+!
+  Call c0(1)%get_mean(read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 000"
+  Call c0(1)%get_std(read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 000"
+  Call c0(2)%get_mean(read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 000"
+  Call c0(2)%get_std(read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 000"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 000
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c0 = a0 - b0
+!
+  Call c0(1)%get_mean(read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 000"
+  Call c0(1)%get_std(read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 000"
+  Call c0(2)%get_mean(read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 000"
+  Call c0(2)%get_std(read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 000"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 110
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 + b0
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( add_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from add 110"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( add_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from add 110"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( add_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from add 110"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( add_expected_std,  read1 ) ) ) Error Stop "incorrect array std from add 110"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 110 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 110 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 110 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 110 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 110
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 / b0
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( div_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from divide 110"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( div_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from divide 110"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( div_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from divide 110"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( div_expected_std,  read1 ) ) ) Error Stop "incorrect array std from divide 110"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 110 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 110 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 110 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 110 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 110
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 * b0
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( mul_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from multiply 110"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( mul_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from multiply 110"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( mul_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from multiply 110"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( mul_expected_std,  read1 ) ) ) Error Stop "incorrect array std from multiply 110"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 110 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 110 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 110 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 110 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 110
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c1 = a1 - b0
+!
+  Call c1(1)%get_mean(read1)
+  If ( Any ( absolute ( sub_expected_mean, read1 ) ) ) Error Stop "incorrect constant mean from subtract 110"
+  Call c1(1)%get_std(read1)
+  If ( Any ( absolute ( sub_expected_std,  read1 ) ) ) Error Stop "incorrect constant std from subtract 110"
+  Call c1(2)%get_mean(read1)
+  If ( Any ( absolute ( sub_expected_mean, read1 ) ) ) Error Stop "incorrect array mean from subtract 110"
+  Call c1(2)%get_std(read1)
+  If ( Any ( absolute ( sub_expected_std,  read1 ) ) ) Error Stop "incorrect array std from subtract 110"
+!
+  Call c1(1)%get_mean(1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 110 for (1)"
+  Call c1(1)%get_std(1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 110 for (1)"
+  Call c1(2)%get_mean(1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 110 for (1)"
+  Call c1(2)%get_std(1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 110 for (1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 220
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 + b0
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from add 220"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from add 220"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from add 220"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect array std from add 220"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 220 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 220 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 220 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 220 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 220
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 / b0
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from divide 220"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from divide 220"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from divide 220"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect array std from divide 220"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 220 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 220 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 220 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 220
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 * b0
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from multiply 220"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from multiply 220"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from multiply 220"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect array std from multiply 220"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 220 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 220 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 220 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 220 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 220
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 - b0
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from subtract 220"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from subtract 220"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from subtract 220"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect array std from subtract 220"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 220 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 220 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 220 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 220 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 221
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 + b1
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from add 221"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from add 221"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( add_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from add 221"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( add_expected_std,  read2 ) ) ) Error Stop "incorrect array std from add 221"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 221 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 221 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 221 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 221 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 221
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 / b1
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from divide 221"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from divide 221"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( div_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from divide 221"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( div_expected_std,  read2 ) ) ) Error Stop "incorrect array std from divide 221"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 221 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 221 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 221 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 221 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 221
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 * b1
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from multiply 221"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from multiply 221"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( mul_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from multiply 221"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( mul_expected_std,  read2 ) ) ) Error Stop "incorrect array std from multiply 221"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 221 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 221 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 221 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 221 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 221
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c2 = a2 - b1
+!
+  Call c2(1)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect constant mean from subtract 221"
+  Call c2(1)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect constant std from subtract 221"
+  Call c2(2)%get_mean(read2)
+  If ( Any ( absolute ( sub_expected_mean, read2 ) ) ) Error Stop "incorrect array mean from subtract 221"
+  Call c2(2)%get_std(read2)
+  If ( Any ( absolute ( sub_expected_std,  read2 ) ) ) Error Stop "incorrect array std from subtract 221"
+!
+  Call c2(1)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 221 for (1,1)"
+  Call c2(1)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 221 for (1,1)"
+  Call c2(2)%get_mean(1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 221 for (1,1)"
+  Call c2(2)%get_std(1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 221 for (1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 330
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 + b0
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( add_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from add 330"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( add_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from add 330"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( add_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from add 330"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( add_expected_std,  read3 ) ) ) Error Stop "incorrect array std from add 330"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 330 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 330 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 330 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 330 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 330
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 / b0
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( div_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from divide 330"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( div_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from divide 330"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( div_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from divide 330"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( div_expected_std,  read3 ) ) ) Error Stop "incorrect array std from divide 330"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 330 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 330 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 330 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 330 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 330
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 * b0
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( mul_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from multiply 330"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( mul_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from multiply 330"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( mul_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from multiply 330"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( mul_expected_std,  read3 ) ) ) Error Stop "incorrect array std from multiply 330"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 330 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 330 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 330 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 330 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 330
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c3 = a3 - b0
+!
+  Call c3(1)%get_mean(read3)
+  If ( Any ( absolute ( sub_expected_mean, read3 ) ) ) Error Stop "incorrect constant mean from subtract 330"
+  Call c3(1)%get_std(read3)
+  If ( Any ( absolute ( sub_expected_std,  read3 ) ) ) Error Stop "incorrect constant std from subtract 330"
+  Call c3(2)%get_mean(read3)
+  If ( Any ( absolute ( sub_expected_mean, read3 ) ) ) Error Stop "incorrect array mean from subtract 330"
+  Call c3(2)%get_std(read3)
+  If ( Any ( absolute ( sub_expected_std,  read3 ) ) ) Error Stop "incorrect array std from subtract 330"
+!
+  Call c3(1)%get_mean(1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 330 for (1,1,1)"
+  Call c3(1)%get_std(1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 330 for (1,1,1)"
+  Call c3(2)%get_mean(1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 330 for (1,1,1)"
+  Call c3(2)%get_std(1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 330 for (1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 440
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 + b0
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from add 440"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from add 440"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from add 440"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect array std from add 440"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 440 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 440 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 440 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 440 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 440
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 / b0
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from divide 440"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from divide 440"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from divide 440"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect array std from divide 440"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 440 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 440 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 440 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 440 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 440
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 * b0
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from multiply 440"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from multiply 440"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from multiply 440"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect array std from multiply 440"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 440 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 440 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 440 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 440 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 440
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 - b0
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from subtract 440"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from subtract 440"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from subtract 440"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect array std from subtract 440"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 440 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 440 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 440 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 440 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Add test for 442
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 + b2
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from add 442"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from add 442"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( add_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from add 442"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( add_expected_std,  read4 ) ) ) Error Stop "incorrect array std from add 442"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect constant mean from add 442 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect constant std from add 442 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( add_expected_mean, read0 )   ) Error Stop "incorrect array mean from add 442 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( add_expected_std,  read0 )   ) Error Stop "incorrect array std from add 442 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Divide test for 442
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 / b2
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from divide 442"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from divide 442"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( div_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from divide 442"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( div_expected_std,  read4 ) ) ) Error Stop "incorrect array std from divide 442"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect constant mean from divide 442 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect constant std from divide 442 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( div_expected_mean, read0 )   ) Error Stop "incorrect array mean from divide 442 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( div_expected_std,  read0 )   ) Error Stop "incorrect array std from divide 442 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Multiply test for 442
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 * b2
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from multiply 442"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from multiply 442"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( mul_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from multiply 442"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( mul_expected_std,  read4 ) ) ) Error Stop "incorrect array std from multiply 442"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect constant mean from multiply 442 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect constant std from multiply 442 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( mul_expected_mean, read0 )   ) Error Stop "incorrect array mean from multiply 442 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( mul_expected_std,  read0 )   ) Error Stop "incorrect array std from multiply 442 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subtract test for 442
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  c4 = a4 - b2
+!
+  Call c4(1)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect constant mean from subtract 442"
+  Call c4(1)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect constant std from subtract 442"
+  Call c4(2)%get_mean(read4)
+  If ( Any ( absolute ( sub_expected_mean, read4 ) ) ) Error Stop "incorrect array mean from subtract 442"
+  Call c4(2)%get_std(read4)
+  If ( Any ( absolute ( sub_expected_std,  read4 ) ) ) Error Stop "incorrect array std from subtract 442"
+!
+  Call c4(1)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect constant mean from subtract 442 for (1,1,1,1)"
+  Call c4(1)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect constant std from subtract 442 for (1,1,1,1)"
+  Call c4(2)%get_mean(1,1,1,1,read0)
+  If (       absolute ( sub_expected_mean, read0 )   ) Error Stop "incorrect array mean from subtract 442 for (1,1,1,1)"
+  Call c4(2)%get_std(1,1,1,1,read0)
+  If (       absolute ( sub_expected_std,  read0 )   ) Error Stop "incorrect array std from subtract 442 for (1,1,1,1)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 43 TFFF
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d43 = a4(1)%Sum_Reduce_43 ( .true., .false., .false., .false. )
+!
+  Call d43%get_mean(read3)
+  If ( Any ( absolute ( sum43a_expected_mean, read3 ) ) ) Error Stop "incorrect array mean (4 to 3) from sum (3 TFFF)"
+  Call d43%get_std (read3)
+  If ( Any ( absolute ( sum43a_expected_std,  read3 ) ) ) Error Stop "incorrect array std (4 to 3) from sum (3 TFFF)"
+!
+  Call d43%get_mean(1,1,1,read0)
+  If (       absolute ( sum43a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 3) from sum for (1,1,1 TFFF)"
+  Call d43%get_std (1,1,1,read0)
+  If (       absolute ( sum43a_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 3) from sum for (1,1,1 TFFF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 43 FFFT
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e43 = a4(1)%Sum_Reduce_43 ( .false., .false., .false., .true. )
+!
+  Call e43%get_mean(read3)
+  If ( Any ( absolute ( sum43b_expected_mean, read3 ) ) ) Error Stop "incorrect array mean (4 to 3) from sum (3 FFFT)"
+  Call e43%get_std (read3)
+  If ( Any ( absolute ( sum43b_expected_std,  read3 ) ) ) Error Stop "incorrect array std (4 to 3) from sum (3 FFFT)"
+!
+  Call e43%get_mean(1,1,1,read0)
+  If (       absolute ( sum43b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 3) from sum for (1,1,1 FFFT)"
+  Call e43%get_std (1,1,1,read0)
+  If (       absolute ( sum43b_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 3) from sum for (1,1,1 FFFT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 43 FTFF
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  f43 = a4(1)%Sum_Reduce_43 ( .false., .true., .false., .false. )
+!
+  Call f43%get_mean(read3)
+  If ( Any ( absolute ( sum43c_expected_mean, read3 ) ) ) Error Stop "incorrect array mean (4 to 3) from sum (3 FTFF)"
+  Call f43%get_std (read3)
+  If ( Any ( absolute ( sum43c_expected_std,  read3 ) ) ) Error Stop "incorrect array std (4 to 3) from sum (3 FTFF)"
+!
+  Call f43%get_mean(1,1,1,read0)
+  If (       absolute ( sum43c_expected_mean, read0 )   ) Error Stop "incorrect constant (4 to 3) mean from sum for (1,1,1 FTFF)"
+  Call f43%get_std (1,1,1,read0)
+  If (       absolute ( sum43c_expected_std,  read0 )   ) Error Stop "incorrect constant (4 to 3) std from sum for (1,1,1 FTFF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 42 (TTFF)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d42 = a4(1)%Sum_Reduce_42 ( .true., .true., .false., .false. )
+!
+  Call d42%get_mean(read2)
+  If ( Any ( absolute ( sum42a_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (4 to 2) from sum (2 TTFF)"
+  Call d42%get_std (read2)
+  If ( Any ( absolute ( sum42a_expected_std,  read2 ) ) ) Error Stop "incorrect array std (4 to 2) from sum (2 TTFF)"
+!
+  Call d42%get_mean(1,1,read0)
+  If (       absolute ( sum42a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 2) from sum for (1,1 TTFF)"
+  Call d42%get_std (1,1,read0)
+  If (       absolute ( sum42a_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 2) from sum for (1,1 TTFF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 42 (FFTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e42 = a4(2)%Sum_Reduce_42 ( .false., .false., .true., .true. )
+!
+  Call e42%get_mean(read2)
+  If ( Any ( absolute ( sum42b_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (4 to 2) from sum (2 FFTT)"
+  Call e42%get_std (read2)
+  If ( Any ( absolute ( sum42b_expected_std,  read2 ) ) ) Error Stop "incorrect array std (4 to 2) from sum (2 FFTT)"
+!
+  Call e42%get_mean(1,1,read0)
+  If (       absolute ( sum42b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 2) from sum for (1,1 FFTT)"
+  Call e42%get_std (1,1,read0)
+  If (       absolute ( sum42b_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 2) from sum for (1,1 FFTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 42 (FTFT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  f42 = a4(2)%Sum_Reduce_42 ( .false., .true., .false., .true. )
+!
+  Call f42%get_mean(read2)
+  If ( Any ( absolute ( sum42c_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (4 to 2) from sum (2 FTFT)"
+  Call f42%get_std (read2)
+  If ( Any ( absolute ( sum42c_expected_std,  read2 ) ) ) Error Stop "incorrect array std (4 to 2) from sum (2 FTFT)"
+!
+  Call f42%get_mean(1,1,read0)
+  If (       absolute ( sum42c_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 2) from sum for (1,1 FTFT)"
+  Call f42%get_std (1,1,read0)
+  If (       absolute ( sum42c_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 2) from sum for (1,1 FTFT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 41 (TTTF)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d41 = a4(1)%Sum_Reduce_41 ( .true., .true., .true., .false. )
+!
+  Call d41%get_mean(read1)
+  If ( Any ( absolute ( sum41a_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (4 to 1) from sum (TTTF)"
+  Call d41%get_std (read1)
+  If ( Any ( absolute ( sum41a_expected_std,  read1 ) ) ) Error Stop "incorrect array std (4 to 1) from sum (TTTF)"
+!
+  Call d41%get_mean(1,read0)
+  If (       absolute ( sum41a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 1) from sum for (1 TTTF)"
+  Call d41%get_std (1,read0)
+  If (       absolute ( sum41a_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 1) from sum for (1 TTTF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 41 (FTTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e41 = a4(2)%Sum_Reduce_41 ( .false., .true., .true., .true. )
+!
+  Call e41%get_mean(read1)
+  If ( Any ( absolute ( sum41b_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (4 to 1) from sum (FTTT)"
+  Call e41%get_std (read1)
+  If ( Any ( absolute ( sum41b_expected_std,  read1) ) ) Error Stop "incorrect array std (4 to 1) from sum (FTTT)"
+!
+  Call e41%get_mean(1,read0)
+  If (       absolute ( sum41b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 1) from sum for (1 FTTT)"
+  Call e41%get_std (1,read0)
+  If (       absolute ( sum41b_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 1) from sum for (1 FTTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 41 (TFTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  f41 = a4(2)%Sum_Reduce_41 ( .true., .false., .true., .true. )
+!
+  Call f41%get_mean(read1)
+  If ( Any ( absolute ( sum41c_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (4 to 1) from sum (TFTT)"
+  Call f41%get_std (read1)
+  If ( Any ( absolute ( sum41c_expected_std,  read1 ) ) ) Error Stop "incorrect array std (4 to 1) from sum (TFTT)"
+!
+  Call f41%get_mean(1,read0)
+  If (       absolute ( sum41c_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 1) from sum for (1 TFTT)"
+  Call f41%get_std (1,read0)
+  If (       absolute ( sum41c_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 1) from sum for (1 TFTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 40 (TTTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d40 = a4(2)%Sum_Reduce_40 ( .true., .true., .true., .true. )
+!
+  Call d40%get_mean(read0)
+  If (       absolute ( sum40a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (4 to 0) from sum for (TTTT)"
+  Call d40%get_std (read0)
+  If (       absolute ( sum40a_expected_std,  read0 )   ) Error Stop "incorrect constant std (4 to 0) from sum for (TTTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 32 (TFF)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d32 = a3(1)%Sum_Reduce_32 ( .true., .false., .false. )
+!
+  Call d32%get_mean(read2)
+  If ( Any ( absolute ( sum32a_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (3 to 2) from sum (2 TFF)"
+  Call d32%get_std (read2)
+  If ( Any ( absolute ( sum32a_expected_std,  read2 ) ) ) Error Stop "incorrect array std (3 to 2) from sum (2 TFF)"
+!
+  Call d32%get_mean(1,1,read0)
+  If (       absolute ( sum32a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 2) from sum for (1,1 TFF)"
+  Call d32%get_std (1,1,read0)
+  If (       absolute ( sum32a_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 2) from sum for (1,1 TFF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 32 (FFT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e32 = a3(2)%Sum_Reduce_32 ( .false., .false., .true. )
+!
+  Call e32%get_mean(read2)
+  If ( Any ( absolute ( sum32b_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (3 to 2) from sum (2 FFT)"
+  Call e32%get_std (read2)
+  If ( Any ( absolute ( sum32b_expected_std,  read2 ) ) ) Error Stop "incorrect array std (3 to 2) from sum (2 FFT)"
+!
+  Call e32%get_mean(1,1,read0)
+  If (       absolute ( sum32b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 2) from sum for (1,1 FFT)"
+  Call e32%get_std (1,1,read0)
+  If (       absolute ( sum32b_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 2) from sum for (1,1 FFT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 32 (FTF)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  f32 = a3(2)%Sum_Reduce_32 ( .false., .true., .false. )
+!
+  Call f32%get_mean(read2)
+  If ( Any ( absolute ( sum32c_expected_mean, read2 ) ) ) Error Stop "incorrect array mean (3 to 2) from sum (2 FTF)"
+  Call f32%get_std (read2)
+  If ( Any ( absolute ( sum32c_expected_std,  read2 ) ) ) Error Stop "incorrect array std (3 to 2) from sum (2 FTF)"
+!
+  Call f32%get_mean(1,1,read0)
+  If (       absolute ( sum32c_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 2) from sum for (1,1 FTF)"
+  Call f32%get_std (1,1,read0)
+  If (       absolute ( sum32c_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 2) from sum for (1,1 FTF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 31 (TTF)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d31 = a3(1)%Sum_Reduce_31 ( .true., .true., .false. )
+!
+  Call d31%get_mean(read1)
+  If ( Any ( absolute ( sum31a_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (3 to 1) from sum (TTF)"
+  Call d31%get_std (read1)
+  If ( Any ( absolute ( sum31a_expected_std,  read1 ) ) ) Error Stop "incorrect array std (3 to 1) from sum (TTF)"
+!
+  Call d31%get_mean(1,read0)
+  If (       absolute ( sum31a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 1) from sum for (1 TTF)"
+  Call d31%get_std (1,read0)
+  If (       absolute ( sum31a_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 1) from sum for (1 TTF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 31 (FTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e31 = a3(2)%Sum_Reduce_31 ( .false., .true., .true. )
+!
+  Call e31%get_mean(read1)
+  If ( Any ( absolute ( sum31b_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (3 to 1) from sum (FTT)"
+  Call e31%get_std (read1)
+  If ( Any ( absolute ( sum31b_expected_std,  read1 ) ) ) Error Stop "incorrect array std (3 to 1) from sum (FTT)"
+!
+  Call e31%get_mean(1,read0)
+  If (       absolute ( sum31b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 1) from sum for (1 FTT)"
+  Call e31%get_std (1,read0)
+  If (       absolute ( sum31b_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 1) from sum for (1 FTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 31 (TFT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  f31 = a3(2)%Sum_Reduce_31 ( .true., .false., .true. )
+!
+  Call f31%get_mean(read1)
+  If ( Any ( absolute ( sum31c_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (3 to 1) from sum (TFT)"
+  Call f31%get_std (read1)
+  If ( Any ( absolute ( sum31c_expected_std,  read1 ) ) ) Error Stop "incorrect array std (3 to 1) from sum (TFT)"
+!
+  Call f31%get_mean(1,read0)
+  If (       absolute ( sum31c_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 1) from sum for (1 TFT)"
+  Call f31%get_std (1,read0)
+  If (       absolute ( sum31c_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 1) from sum for (1 TFT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 30 (TTT)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d30 = a3(2)%Sum_Reduce_30 ( .true., .true., .true. )
+!
+  Call d30%get_mean(read0)
+  If (       absolute ( sum30a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (3 to 0) from sum for (TTT)"
+  Call d30%get_std (read0)
+  If (       absolute ( sum30a_expected_std,  read0 )   ) Error Stop "incorrect constant std (3 to 0) from sum for (TTT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 21 TF
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d21 = a2(1)%Sum_Reduce_21 ( .true., .false. )
+!
+  Call d21%get_mean(read1)
+  If ( Any ( absolute ( sum21a_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (2 to 1) from sum (TF)"
+  Call d21%get_std (read1)
+  If ( Any ( absolute ( sum21a_expected_std,  read1 ) ) ) Error Stop "incorrect array std (2 to 1) from sum (TF)"
+!
+  Call d21%get_mean(1,read0)
+  If (       absolute ( sum21a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (2 to 1) from sum for (1 TF)"
+  Call d21%get_std (1,read0)
+  If (       absolute ( sum21a_expected_std,  read0 )   ) Error Stop "incorrect constant std (2 to 1) from sum for (1 TF)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 21 FT
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  e21 = a2(2)%Sum_Reduce_21 ( .false., .true. )
+!
+  Call e21%get_mean(read1)
+  If ( Any ( absolute ( sum21b_expected_mean, read1 ) ) ) Error Stop "incorrect array mean (2 to 1) from sum (FT)"
+  Call e21%get_std (read1)
+  If ( Any ( absolute ( sum21b_expected_std,  read1 ) ) ) Error Stop "incorrect array std (2 to 1) from sum (FT)"
+!
+  Call e21%get_mean(1,read0)
+  If (       absolute ( sum21b_expected_mean, read0 )   ) Error Stop "incorrect constant mean (2 to 1) from sum for (1 FT)"
+  Call e21%get_std (1,read0)
+  If (       absolute ( sum21b_expected_std,  read0 )   ) Error Stop "incorrect constant std (2 to 1) from sum for (1 FT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 20 TT
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d20 = a2(1)%Sum_Reduce_20 ( .true., .true. )
+!
+  Call d20%get_mean(read0)
+  If (       absolute ( sum20a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (2 to 0) from sum for (TT)"
+  Call d20%get_std (read0)
+  If (       absolute ( sum20a_expected_std,  read0 )   ) Error Stop "incorrect constant std (2 to 0) from sum for (TT)"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Reduce sum test for 10
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  d10 = a1(1)%Sum_Reduce_10 ( .true. )
+!
+  Call d10%get_mean(read0)
+  If (       absolute ( sum10a_expected_mean, read0 )   ) Error Stop "incorrect constant mean (1 to 0) from sum"
+  Call d10%get_std (read0)
+  If (       absolute ( sum10a_expected_std,  read0 )   ) Error Stop "incorrect constant std (1 to 0) from sum"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Everything passed!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  print *,"Test passed."
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Subprograms needed
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+Contains
+!
+  elemental function absolute ( val, expect ) result ( failed )
+    implicit none
+    real(KIND=rkind), Intent(in) :: val, expect
+    logical                      :: failed
+    real(KIND=rkind)             :: re, tol
+    tol = 1.0e-7_rkind
+    if ( expect .ne. 0.0_rkind ) Then
+       re = abs(val-expect)/expect
+    else
+       re = abs(val-expect)
+    end if
+    if ( re .le. tol ) then
+       failed = .false.
+    else
+       failed = .true.
+    end If
+ end function absolute
+!
+End Program test
