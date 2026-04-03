@@ -31,6 +31,7 @@ Objects created:
 - Statistical_Math_Data_4
 
 Public functions:
+
 0. Scalars
    - none
 1. 1D Array
