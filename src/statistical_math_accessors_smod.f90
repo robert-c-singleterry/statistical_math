@@ -419,12 +419,12 @@ Contains
   Module Procedure get_column_mean_2
      If ( l1  .and.  .not. l2 ) Then
         If ( Allocated(m) ) Deallocate ( m )
-        Allocate ( m, mold=this%mean(:,d) )
-        m = this%mean(:,d)
+        Allocate ( m ( lbound(this%mean,dim=1):ubound(this%mean,dim=1) ) )
+        m(:) = this%mean(:,d)
      Else If ( .not. l1  .and.  l2 ) Then
         If ( Allocated(m) ) Deallocate ( m )
-        Allocate ( m, mold=this%mean(d,:) )
-        m = this%mean(d,:)
+        Allocate ( m ( lbound(this%mean,dim=2):ubound(this%mean,dim=2) ) )
+        m(:) = this%mean(d,:)
      Else
         Error Stop "l1 and l2 are the same in get_column_mean_2 - Abort"
      End If
@@ -435,12 +435,12 @@ Contains
   Module Procedure get_column_std_2
      If ( l1  .and.  .not. l2 ) Then
         If ( Allocated(s) ) Deallocate ( s )
-        Allocate ( s, mold=this%std(:,d) )
-        s = this%std(:,d)
+        Allocate ( s ( lbound(this%std,dim=1):ubound(this%std,dim=1) ) )
+        s(:) = this%std(:,d)
      Else If ( .not. l1  .and.  l2 ) Then
         If ( Allocated(s) ) Deallocate ( s )
-        Allocate ( s, mold=this%std(d,:) )
-        s = this%std(d,:)
+        Allocate ( s ( lbound(this%std,dim=2):ubound(this%std,dim=2) ) )
+        s(:) = this%std(d,:)
      Else
         Error Stop "l1 and l2 are the same in get_column_std_2 - Abort"
      End If
